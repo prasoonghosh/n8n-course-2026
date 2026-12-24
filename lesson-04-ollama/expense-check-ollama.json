@@ -1,0 +1,352 @@
+{
+  "name": "Lesson 4 - Expense check with local AI (Ollama)",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Run it",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a2",
+      "name": "Read expense file",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/expenses-january.xlsx",
+        "options": {}
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Information Extractor",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "text": "={{ $json.Description }}",
+        "schemaType": "manual",
+        "inputSchema": "{\n \"type\": \"object\",\n \"properties\": {\n  \"category\": {\n   \"type\": \"string\",\n   \"enum\": [\n    \"Travel\",\n    \"Meals\",\n    \"Client entertainment\",\n    \"Software\",\n    \"Office supplies\",\n    \"Gifts\",\n    \"Personal\"\n   ],\n   \"description\": \"Expense category\"\n  },\n  \"contains_alcohol\": {\n   \"type\": \"boolean\",\n   \"description\": \"true if the claim is for or includes alcohol\"\n  }\n },\n \"required\": [\n  \"category\",\n  \"contains_alcohol\"\n ]\n}",
+        "options": {
+          "systemPromptTemplate": "You check employee expense claims. Choose exactly one category:\n- Travel: taxis, Uber, trains, flights, hotels, parking, fuel.\n- Meals: food or drink for staff only, no clients present.\n- Client entertainment: meals or drinks with clients, buyers, prospects or suppliers.\n- Software: apps, subscriptions, cloud storage, AI tools used for work.\n- Office supplies: stationery, printer items, keyboards and other work equipment.\n- Gifts: presents given to clients or suppliers.\n- Personal: things for the employee's private life, such as personal gadgets, headphones or gym.\ncontains_alcohol: true if the claim is for or includes alcohol (wine, beer, spirits, drinks at a bar or pub), else false.\nOnly extract relevant information from the text. If you do not know the value of an attribute asked to extract, you may omit the attribute's value."
+        }
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "model": "qwen2.5:3b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "credentials": {
+        "ollamaApi": {
+          "id": "",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "Employee",
+              "value": "={{ $('Extract from File').item.json.Employee }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "Amount",
+              "value": "={{ $('Extract from File').item.json.Amount }}",
+              "type": "number"
+            },
+            {
+              "id": "a3",
+              "name": "Description",
+              "value": "={{ $('Extract from File').item.json.Description }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "Category",
+              "value": "={{ $json.output.category }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "Needs review",
+              "value": "={{ $json.output.contains_alcohol || $json.output.category === 'Personal' }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Prepare review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "prep"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json['Needs review'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Needs review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        0
+      ],
+      "id": "if"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "sheetName": "Needs review"
+        }
+      },
+      "name": "Review to Excel",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        -120
+      ],
+      "id": "cv1"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/node/.n8n-files/needs-review-january.xlsx",
+        "options": {}
+      },
+      "name": "Save needs-review-january.xlsx",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        -120
+      ],
+      "id": "wr1"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "sheetName": "Approved"
+        }
+      },
+      "name": "Approved to Excel",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        120
+      ],
+      "id": "cv2"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/node/.n8n-files/approved-january.xlsx",
+        "options": {}
+      },
+      "name": "Save approved-january.xlsx",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        120
+      ],
+      "id": "wr2"
+    },
+    {
+      "parameters": {
+        "content": "## Expense check with free local AI\nReads free-text expense claims from Excel, asks a local Ollama model (qwen2.5:3b) for a category and an alcohol yes/no, then a RULE decides what needs review. Writes two Excel files.\n\n### Setup\n1. Install Ollama and run `ollama pull qwen2.5:3b`.\n2. Ollama credential Base URL: `http://host.docker.internal:11434` (not localhost, n8n runs in Docker).\n3. Put `expenses-january.xlsx` in your `.n8n-files` folder.\n4. Click **Execute workflow**.\n\nVideo: lesson 4 of the n8n Course for Beginners (Quanta Minds).",
+        "height": 480,
+        "width": 420,
+        "color": 4
+      },
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -200
+      ],
+      "id": "st1"
+    }
+  ],
+  "connections": {
+    "Run it": {
+      "main": [
+        [
+          {
+            "node": "Read expense file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read expense file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Prepare review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare review": {
+      "main": [
+        [
+          {
+            "node": "Needs review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs review?": {
+      "main": [
+        [
+          {
+            "node": "Review to Excel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Approved to Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review to Excel": {
+      "main": [
+        [
+          {
+            "node": "Save needs-review-january.xlsx",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved to Excel": {
+      "main": [
+        [
+          {
+            "node": "Save approved-january.xlsx",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}
