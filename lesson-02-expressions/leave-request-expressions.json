@@ -1,0 +1,20 @@
+{
+  "name": "n8n expressions practice: reply to leave requests (items and JSON)",
+  "nodes": [
+    {"parameters": {}, "id": "b1", "name": "Run it", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 300]},
+    {"parameters": {"jsCode": "return [\n  { json: { name: 'Priya Sharma', start_date: '2026-12-22', end_date: '2026-12-24', days: 3, reason: 'Family visit' } },\n  { json: { name: 'Daniel Brooks', start_date: '2026-12-29', end_date: '2027-01-02', days: 5, reason: 'Holiday' } },\n  { json: { name: 'Mei Lin', start_date: '2027-01-05', end_date: '2027-01-05', days: 1, reason: 'Appointment' } }\n];"}, "id": "b2", "name": "Sample leave requests", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [220, 300]},
+    {"parameters": {"assignments": {"assignments": [{"id": "e1", "name": "reply", "value": "=Hi {{ $json.name.split(' ')[0] }}, your {{ $json.days }}-day leave from {{ DateTime.fromISO($json.start_date).toFormat('d LLL') }} is received.", "type": "string"}]}, "includeOtherFields": true, "options": {}}, "id": "b3", "name": "Build reply", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [440, 300]},
+    {"parameters": {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"}, "conditions": [{"id": "c1", "leftValue": "={{ $json.days }}", "rightValue": 3, "operator": {"type": "number", "operation": "gt"}}], "combinator": "and"}, "options": {}}, "id": "b4", "name": "More than 3 days?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [660, 300]},
+    {"parameters": {"assignments": {"assignments": [{"id": "e2", "name": "status", "value": "Needs manager approval", "type": "string"}, {"id": "e3", "name": "requested_by", "value": "={{ $('Sample leave requests').item.json.name }}", "type": "string"}]}, "includeOtherFields": true, "options": {}}, "id": "b5", "name": "Needs approval", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [900, 200]},
+    {"parameters": {"assignments": {"assignments": [{"id": "e4", "name": "status", "value": "Auto-approved", "type": "string"}, {"id": "e5", "name": "requested_by", "value": "={{ $('Sample leave requests').item.json.name }}", "type": "string"}]}, "includeOtherFields": true, "options": {}}, "id": "b6", "name": "Auto-approved", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [900, 400]},
+    {"parameters": {"content": "## Expressions practice\nEach of the 3 leave requests is one **item**. Every node runs once per item.\n\n- `{{ $json.name }}` reads a field from the current item\n- `{{ $('Sample leave requests').item.json.name }}` reads the matching item from another node (name must match exactly)\n- The If node splits items: more than 3 days needs approval\n\nIn lesson 2 these rows come from a Data table. Here a Code node stands in, so it runs anywhere.\n\nVideo walkthrough: https://youtu.be/mJaf83iVP1g", "height": 460, "width": 420, "color": 4}, "id": "s1", "name": "Sticky Note", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [-480, 120]}
+  ],
+  "connections": {
+    "Run it": {"main": [[{"node": "Sample leave requests", "type": "main", "index": 0}]]},
+    "Sample leave requests": {"main": [[{"node": "Build reply", "type": "main", "index": 0}]]},
+    "Build reply": {"main": [[{"node": "More than 3 days?", "type": "main", "index": 0}]]},
+    "More than 3 days?": {"main": [[{"node": "Needs approval", "type": "main", "index": 0}], [{"node": "Auto-approved", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "pinData": {}
+}

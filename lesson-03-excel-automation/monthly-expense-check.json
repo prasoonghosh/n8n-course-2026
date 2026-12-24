@@ -1,0 +1,27 @@
+{
+  "name": "Monthly expense check: flag risky claims in Excel (local, free)",
+  "nodes": [
+    {"parameters": {}, "id": "a1", "name": "Run it", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 300]},
+    {"parameters": {"fileSelector": "/home/node/.n8n-files/expenses-december.xlsx", "options": {}}, "id": "a2", "name": "Read expenses file", "type": "n8n-nodes-base.readWriteFile", "typeVersion": 1, "position": [220, 300]},
+    {"parameters": {"operation": "xlsx", "options": {}}, "id": "a3", "name": "Extract rows from Excel", "type": "n8n-nodes-base.extractFromFile", "typeVersion": 1, "position": [440, 300]},
+    {"parameters": {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose"}, "conditions": [{"id": "c1", "leftValue": "={{ $json.Amount > 200 || $json.Receipt === 'No' }}", "rightValue": "", "operator": {"type": "boolean", "operation": "true", "singleValue": true}}], "combinator": "and"}, "looseTypeValidation": true, "options": {}}, "id": "a4", "name": "Over $200 or no receipt?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [680, 200]},
+    {"parameters": {"operation": "xlsx", "options": {"fileName": "needs-review.xlsx", "sheetName": "Needs review"}}, "id": "a5", "name": "Flagged claims to Excel", "type": "n8n-nodes-base.convertToFile", "typeVersion": 1.1, "position": [920, 180]},
+    {"parameters": {"operation": "write", "fileName": "/home/node/.n8n-files/needs-review.xlsx", "options": {}}, "id": "a6", "name": "Save needs-review.xlsx", "type": "n8n-nodes-base.readWriteFile", "typeVersion": 1, "position": [1140, 180]},
+    {"parameters": {"fieldsToSummarize": {"values": [{"aggregation": "sum", "field": "Amount"}, {"aggregation": "count", "field": "Amount"}]}, "fieldsToSplitBy": "Employee", "options": {}}, "id": "a7", "name": "Total per person", "type": "n8n-nodes-base.summarize", "typeVersion": 1.1, "position": [680, 440]},
+    {"parameters": {"operation": "xlsx", "options": {"sheetName": "Summary"}}, "id": "a8", "name": "Summary to Excel", "type": "n8n-nodes-base.convertToFile", "typeVersion": 1.1, "position": [920, 440]},
+    {"parameters": {"operation": "write", "fileName": "=/home/node/.n8n-files/expense-summary-{{ $now.toFormat('LLLL') }}.xlsx", "options": {}}, "id": "a9", "name": "Save monthly summary", "type": "n8n-nodes-base.readWriteFile", "typeVersion": 1, "position": [1140, 440]},
+    {"parameters": {"content": "## Monthly expense check\nReads an Excel file of expense claims from your own PC, flags every claim over $200 or without a receipt, and writes two Excel files: the claims that need review and a total per person.\n\nNo Microsoft 365, no cloud account.\n\n### Setup (2 minutes)\n1. Run n8n with a folder mounted at `/home/node/.n8n-files` (Docker: `-v \"$env:USERPROFILE\\n8n-files:/home/node/.n8n-files\"`).\n2. Put your file there as `expenses-december.xlsx` with columns Date, Employee, Category, Description, Amount, Receipt (Yes/No).\n3. Click **Execute workflow**.\n\nChange the rule in the If node, e.g. `$json.Amount > 500`.\n\nVideo walkthrough: https://youtu.be/ALFKeG2zhK8", "height": 520, "width": 420, "color": 4}, "id": "s1", "name": "Sticky Note", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [-480, 120]},
+    {"parameters": {"content": "File nodes in n8n v2+/v3 can only read and write inside `.n8n-files`. Outside it you get **\"Access to the file is not allowed\"**.", "height": 140, "width": 300, "color": 3}, "id": "s2", "name": "Sticky Note1", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [160, 480]}
+  ],
+  "connections": {
+    "Run it": {"main": [[{"node": "Read expenses file", "type": "main", "index": 0}]]},
+    "Read expenses file": {"main": [[{"node": "Extract rows from Excel", "type": "main", "index": 0}]]},
+    "Extract rows from Excel": {"main": [[{"node": "Over $200 or no receipt?", "type": "main", "index": 0}, {"node": "Total per person", "type": "main", "index": 0}]]},
+    "Over $200 or no receipt?": {"main": [[{"node": "Flagged claims to Excel", "type": "main", "index": 0}], []]},
+    "Flagged claims to Excel": {"main": [[{"node": "Save needs-review.xlsx", "type": "main", "index": 0}]]},
+    "Total per person": {"main": [[{"node": "Summary to Excel", "type": "main", "index": 0}]]},
+    "Summary to Excel": {"main": [[{"node": "Save monthly summary", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "pinData": {}
+}
