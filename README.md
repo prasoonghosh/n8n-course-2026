@@ -9,6 +9,6 @@ Playlist: https://www.youtube.com/playlist?list=PLNGrDiOIwsT0
 | 1. Install n8n v3 on Windows 11 | https://youtu.be/LhbXYPzFWrQ | [lesson-01-install](lesson-01-install) |
 | 2. Expressions: items and JSON | https://youtu.be/mJaf83iVP1g | [lesson-02-expressions](lesson-02-expressions) |
 | 3. Excel automation, locally | https://youtu.be/ALFKeG2zhK8 | [lesson-03-excel-automation](lesson-03-excel-automation) |
-| 4. Free local AI with Ollama | coming soon | [lesson-04-ollama](lesson-04-ollama) |
+| 4. Free local AI with Ollama | https://youtu.be/Hzj5__fvplc | [lesson-04-ollama](lesson-04-ollama) |
 
 All sample data is made up. MIT license.
