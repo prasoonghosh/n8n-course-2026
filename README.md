@@ -10,5 +10,6 @@ Playlist: https://www.youtube.com/playlist?list=PLNGrDiOIwsT0
 | 2. Expressions: items and JSON | https://youtu.be/mJaf83iVP1g | [lesson-02-expressions](lesson-02-expressions) |
 | 3. Excel automation, locally | https://youtu.be/ALFKeG2zhK8 | [lesson-03-excel-automation](lesson-03-excel-automation) |
 | 4. Free local AI with Ollama | https://youtu.be/Hzj5__fvplc | [lesson-04-ollama](lesson-04-ollama) |
+| 6. Invoice PDFs to Excel with free local AI | coming soon | [lesson-06-invoices](lesson-06-invoices) |
 
 All sample data is made up. MIT license.
