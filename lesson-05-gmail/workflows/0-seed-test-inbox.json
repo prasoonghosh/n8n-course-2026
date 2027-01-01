@@ -1,0 +1,81 @@
+{
+  "name": "Lesson 5 - Seed the test inbox (inserts 34 emails, sends nothing)",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Run once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst E = [{\"sender\": \"billing@cloudhost.example\", \"subject\": \"Invoice INV-20931 for December\", \"body\": \"Hi, your invoice for December hosting is attached. Amount due: $49.00 by 15 Jan.\", \"truth\": \"Invoices\"}, {\"sender\": \"orders@acme-buyers.example\", \"subject\": \"Quote for 40 laptops stands?\", \"body\": \"Hello, we are opening a new office and need around 40 laptop stands. Can you send pricing and delivery times?\", \"truth\": \"Sales leads\"}, {\"sender\": \"news@designweekly.example\", \"subject\": \"5 Figma tricks you missed this week\", \"body\": \"This week's issue: auto layout tips, variables, and a free icon pack. Unsubscribe anytime.\", \"truth\": \"Newsletters\"}, {\"sender\": \"maria.lopez@clientco.example\", \"subject\": \"Order #5512 arrived damaged\", \"body\": \"Hi, the package arrived today and two of the stands are cracked. What should I do?\", \"truth\": \"Support\"}, {\"sender\": \"accounts@printshop.example\", \"subject\": \"Payment reminder: invoice 7781 overdue\", \"body\": \"This is a reminder that invoice 7781 ($320.00) is now 10 days overdue.\", \"truth\": \"Invoices\"}, {\"sender\": \"deals@gadgetstore.example\", \"subject\": \"48h flash sale: 30% off everything\", \"body\": \"Our biggest sale of the year ends Sunday. Use code FLASH30 at checkout.\", \"truth\": \"Newsletters\"}, {\"sender\": \"tom.reyes@northwind.example\", \"subject\": \"Interested in a yearly contract\", \"body\": \"We buy office furniture for 12 branches. Could we set up a call about a yearly supply contract?\", \"truth\": \"Sales leads\"}, {\"sender\": \"li.wei@clientco.example\", \"subject\": \"Can't log in to the order portal\", \"body\": \"Since yesterday the portal says my password is wrong, even after a reset. Can you help?\", \"truth\": \"Support\"}, {\"sender\": \"mum@family.example\", \"subject\": \"Dinner on Sunday?\", \"body\": \"Are you coming for dinner on Sunday? Let me know by Friday.\", \"truth\": \"Other\"}, {\"sender\": \"noreply@bank.example\", \"subject\": \"Your statement is ready\", \"body\": \"Your monthly business account statement for December is ready to view online.\", \"truth\": \"Invoices\"}, {\"sender\": \"hello@startup-digest.example\", \"subject\": \"Funding news and an invoice template inside\", \"body\": \"Top funding rounds this week, plus a free invoice template for freelancers. Read more on our site.\", \"truth\": \"Newsletters\"}, {\"sender\": \"james.k@clientco.example\", \"subject\": \"Refund for invoice 4410?\", \"body\": \"I was charged twice for invoice 4410. Can you refund the duplicate payment?\", \"truth\": \"Support\"}, {\"sender\": \"procurement@cityschools.example\", \"subject\": \"Request for proposal: classroom desks\", \"body\": \"The district invites proposals to supply 300 classroom desks. Deadline 30 January.\", \"truth\": \"Sales leads\"}, {\"sender\": \"team@webinarhub.example\", \"subject\": \"Reminder: AI for small business webinar tomorrow\", \"body\": \"Your free webinar starts tomorrow at 5 PM. Add it to your calendar.\", \"truth\": \"Newsletters\"}, {\"sender\": \"sam.porter@gmail.example\", \"subject\": \"Old colleague saying hi\", \"body\": \"Hey! Long time. Saw your new shop online, looks great. Coffee next week?\", \"truth\": \"Other\"}, {\"sender\": \"support@shipfast.example\", \"subject\": \"Your shipment is delayed\", \"body\": \"Shipment SF-22019 is delayed by 2 days due to weather. No action needed.\", \"truth\": \"Other\"}, {\"sender\": \"anna.berg@retailco.example\", \"subject\": \"Do you offer bulk discounts?\", \"body\": \"We'd like to stock your stands in 5 stores. Do you offer wholesale pricing?\", \"truth\": \"Sales leads\"}, {\"sender\": \"billing@software.example\", \"subject\": \"Receipt for your Pro plan\", \"body\": \"Thanks for your payment of $12.00 for the Pro plan. Receipt number 88213.\", \"truth\": \"Invoices\"}, {\"sender\": \"ravi.n@clientco.example\", \"subject\": \"Wrong colour delivered\", \"body\": \"I ordered black stands but received white ones. Can you swap them?\", \"truth\": \"Support\"}, {\"sender\": \"events@chamber.example\", \"subject\": \"Members' networking night, 20 Jan\", \"body\": \"Join other local business owners for drinks and networking on 20 January.\", \"truth\": \"Newsletters\"}, {\"sender\": \"ceo@bigretail.example\", \"subject\": \"Partnership idea\", \"body\": \"I run a chain of 40 stores and think your product would sell well with us. Are you open to talking?\", \"truth\": \"Sales leads\"}, {\"sender\": \"accounts@supplier.example\", \"subject\": \"Statement of account\", \"body\": \"Please find your statement of account. Balance due: $1,240.00.\", \"truth\": \"Invoices\"}, {\"sender\": \"kate.m@clientco.example\", \"subject\": \"Thanks, all sorted!\", \"body\": \"Just wanted to say the replacement arrived and everything is perfect. Thanks!\", \"truth\": \"Other\"}, {\"sender\": \"security@gmail.example\", \"subject\": \"Security alert: new sign-in\", \"body\": \"A new sign-in to your account was detected from a Windows device. If this was you, no action is needed.\", \"truth\": \"Other\"}, {\"sender\": \"receipts@coffeeco.example\", \"subject\": \"Your receipt from Coffee Co\", \"body\": \"Thanks for your order. Total: $4.50 (USD). Paid 27 Dec 2026.\", \"truth\": \"Receipts\"}, {\"sender\": \"no-reply@rides.example\", \"subject\": \"Your Tuesday ride receipt\", \"body\": \"Trip from Airport to Downtown. Total charged: $23.80. Date 22 Dec 2026.\", \"truth\": \"Receipts\"}, {\"sender\": \"orders@bookshop.example\", \"subject\": \"Order #55102 receipt\", \"body\": \"You bought 2 books. Order total EUR 31.40, paid by card on 19 Dec 2026.\", \"truth\": \"Receipts\"}, {\"sender\": \"billing@streambox.example\", \"subject\": \"Payment received - StreamBox\", \"body\": \"We received your monthly payment of $9.99 on 15 Dec 2026.\", \"truth\": \"Receipts\"}, {\"sender\": \"receipts@hotelstay.example\", \"subject\": \"Your stay receipt\", \"body\": \"Room 2 nights, 18-20 Dec 2026. Amount paid: GBP 210.00.\", \"truth\": \"Receipts\"}, {\"sender\": \"store@officeparts.example\", \"subject\": \"Receipt for order OP-8841\", \"body\": \"Items: printer paper, toner. Total $86.15. Date 12 Dec 2026.\", \"truth\": \"Receipts\"}, {\"sender\": \"no-reply@foodnow.example\", \"subject\": \"Your FoodNow order receipt\", \"body\": \"Order delivered 11 Dec 2026. Total INR 640.00 incl. delivery.\", \"truth\": \"Receipts\"}, {\"sender\": \"payments@cowork.example\", \"subject\": \"Receipt: day pass\", \"body\": \"Day pass on 9 Dec 2026. Amount: $25.00.\", \"truth\": \"Receipts\"}, {\"sender\": \"receipts@trainline.example\", \"subject\": \"Train ticket receipt\", \"body\": \"Return ticket, travel 5 Dec 2026. Total paid EUR 48.20.\", \"truth\": \"Receipts\"}, {\"sender\": \"hello@giftcards.example\", \"subject\": \"Your receipt\", \"body\": \"Thanks! Your order is confirmed. Amount: see attached.\", \"truth\": \"Receipts\"}];\nconst out = [];\nlet t = Date.now() - E.length * 7 * 60000;\nfor (const e of E) {\n  t += 7 * 60000;\n  const name = e.sender.split('@')[0];\n  const h = [\n    `From: \"${name}\" <${e.sender}>`,\n    'To: you@yourdomain.example',\n    `Subject: ${e.subject}`,\n    `Date: ${new Date(t).toUTCString()}`,\n    'MIME-Version: 1.0',\n    'Content-Type: text/plain; charset=UTF-8',\n  ];\n  if (e.truth === 'Newsletters') h.push(`List-Unsubscribe: <mailto:unsubscribe@${e.sender.split('@')[1]}>`);\n  const raw = Buffer.from(h.join('\\r\\n') + '\\r\\n\\r\\n' + e.body + '\\r\\n').toString('base64').replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');\n  out.push({ json: { raw, labelIds: ['INBOX', 'UNREAD'] } });\n}\nreturn out;\n"
+      },
+      "name": "Build messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "a2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages?internalDateSource=dateHeader",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ raw: $json.raw, labelIds: $json.labelIds }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 300
+            }
+          }
+        }
+      },
+      "name": "Insert into inbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "a3"
+    }
+  ],
+  "connections": {
+    "Run once": {
+      "main": [
+        [
+          {
+            "node": "Build messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build messages": {
+      "main": [
+        [
+          {
+            "node": "Insert into inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}
